@@ -36,7 +36,7 @@ def test_css_and_xpath(driver):
 
     assert css_button == xpath_button
     assert css_button.text == xpath_button.text
-    assert css_button.text == "Login"
+    assert css_button.text == "WRONG"
 
 
 # Шаг 3.2.1. Явное ожидание
