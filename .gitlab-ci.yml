@@ -1,0 +1,40 @@
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+
+stages:
+  - test
+
+pytest:
+  stage: test
+  image: python:3.12-bookworm
+  variables:
+    HEADLESS: "1"
+    CHROME_BIN: /usr/bin/chromium
+    CHROMEDRIVER: /usr/bin/chromedriver
+  before_script:
+    - apt-get update
+    - apt-get install -y --no-install-recommends chromium chromium-driver default-jre-headless nodejs npm
+    - python -m pip install -r requirements.txt
+    - npm install -g allure-commandline@2.43.0
+    - chromium --version
+    - chromedriver --version
+  script:
+    - python -m pytest -v --junitxml=report.xml --alluredir=allure-results --clean-alluredir
+  after_script:
+    - |
+      if [ -d allure-results ] && command -v allure >/dev/null; then
+        allure generate allure-results -o allure-report --clean
+      fi
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths:
+      - report.xml
+      - allure-results/
+      - allure-report/
+    reports:
+      junit: report.xml

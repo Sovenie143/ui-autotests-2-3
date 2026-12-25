@@ -1,0 +1,4 @@
+selenium==4.55.0
+pytest==9.2.0
+allure-pytest==2.16.2
+pytest-xdist==3.8.0
